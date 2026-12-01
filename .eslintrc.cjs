@@ -6,7 +6,7 @@ module.exports = {
     'plugin:@typescript-eslint/recommended',
     'plugin:react-hooks/recommended',
   ],
-  ignorePatterns: ['dist', '.eslintrc.cjs', 'amplify_outputs.json', '.amplify'],
+  ignorePatterns: ['dist', '.eslintrc.cjs', 'amplify_outputs.json', '.amplify', 'mobile'],
   parser: '@typescript-eslint/parser',
   plugins: ['react-refresh'],
   rules: {

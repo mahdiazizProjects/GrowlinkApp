@@ -26,13 +26,8 @@ const ToastContext = createContext<ToastApi>(fallback)
 // eslint-disable-next-line react-refresh/only-export-components
 export const useToast = () => useContext(ToastContext)
 
-/** Turns an unknown thrown value into a message a person can read. */
 // eslint-disable-next-line react-refresh/only-export-components
-export function errorMessage(error: unknown, fallback = 'Something went wrong. Please try again.'): string {
-  if (error instanceof Error && error.message) return error.message
-  if (typeof error === 'string' && error) return error
-  return fallback
-}
+export { errorMessage } from '../../../shared/utils/errors'
 
 const STYLES: Record<ToastKind, string> = {
   success: 'border-green-200 bg-green-50 text-green-900',

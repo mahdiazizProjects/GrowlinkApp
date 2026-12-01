@@ -1,6 +1,6 @@
 // Registers the first-run dataset for local mode. Imported for its side effect by api.ts.
 import { setLocalSeed } from './localStore'
-import { DEMO_MENTORS, DEMO_VENUES, buildDemoEvents } from '../data/demoData'
+import { DEMO_MENTORS, DEMO_VENUES, buildDemoEvents } from './demoData'
 
 setLocalSeed(() => {
   const now = new Date().toISOString()
