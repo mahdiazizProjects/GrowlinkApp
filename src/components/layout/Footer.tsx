@@ -38,6 +38,7 @@ export default function Footer() {
               <li><Link to="/guidelines" className="hover:text-white transition-colors">Community Guidelines</Link></li>
               <li><Link to="/faq" className="hover:text-white transition-colors">FAQ</Link></li>
               <li><Link to="/help" className="hover:text-white transition-colors">Help Center</Link></li>
+              <li><Link to="/delete-account" className="hover:text-white transition-colors">Delete your account</Link></li>
             </ul>
           </div>
 

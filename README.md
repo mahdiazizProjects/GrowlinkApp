@@ -135,10 +135,19 @@ forms. Taken slots, ratings and event attendance live in small public tables (`B
 To make someone an admin: AWS Console → Cognito → your user pool → Groups → `ADMIN` → add user. They
 need to sign out and back in. In local demo mode every account can open /admin.
 
+## Mobile app (Android & iOS)
+
+A native app lives in [`mobile/`](./mobile) (Expo / React Native). It uses the same backend and shares its
+logic with the website through [`shared/`](./shared): types, booking and cancellation rules, streaks and
+badges, the data layer, sign-in and app state. See [mobile/README.md](./mobile/README.md) for running it
+and building the Android APK.
+
 ## Project Structure
 
 ```
 amplify/              Amplify Gen 2 backend (auth + data schema)
+shared/               Logic shared by the website and the mobile app (types, rules, data layer, app state)
+mobile/               Android & iOS app (Expo / React Native)
 src/
   components/         UI, grouped by area (events, feedback, habits, journeys, layout, mentee, mentor, ui)
   context/            AppContext: signed-in user and their data, with all mutations

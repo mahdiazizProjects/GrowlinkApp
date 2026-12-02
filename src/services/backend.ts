@@ -10,6 +10,13 @@
 // (git-ignored) outputs file is absent.
 
 import { Amplify } from 'aws-amplify'
+import * as amplifyAuth from 'aws-amplify/auth'
+// Completes "Continue with Google/Apple" when the browser returns to the site.
+import 'aws-amplify/auth/enable-oauth-listener'
+import { Hub } from 'aws-amplify/utils'
+import { generateClient } from 'aws-amplify/data'
+import type { Schema } from '../../amplify/data/resource'
+import { configureRuntime, socialProvidersFromOutputs, type AuthEvent, type KeyValueStore } from '../../shared/data/runtime'
 
 const found = import.meta.glob('../../amplify_outputs.json', { eager: true, import: 'default' })
 const outputs = Object.values(found)[0] as Record<string, unknown> | undefined
@@ -20,25 +27,43 @@ export const isCloudBackend: boolean = !forceLocal && !!outputs && Object.keys(o
 
 let configured = false
 
+/** Browser localStorage, tolerating private modes where it throws. */
+const browserStorage: KeyValueStore = {
+  getItem: key => {
+    try { return globalThis.localStorage?.getItem(key) ?? null } catch { return null }
+  },
+  setItem: (key, value) => {
+    try { globalThis.localStorage?.setItem(key, value) } catch { /* full or unavailable */ }
+  },
+  removeItem: key => {
+    try { globalThis.localStorage?.removeItem(key) } catch { /* unavailable */ }
+  }
+}
+
+async function sha256(text: string): Promise<string> {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text))
+  return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('')
+}
+
 export function configureBackend(): void {
-  if (configured || !isCloudBackend) return
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  Amplify.configure(outputs as any)
+  if (configured) return
   configured = true
+  if (isCloudBackend) {
+    // eslint-disable-next-line @typescript-eslint/no-explicit-any
+    Amplify.configure(outputs as any)
+  }
+  configureRuntime({
+    isCloud: isCloudBackend,
+    createDataClient: isCloudBackend ? authMode => generateClient<Schema>({ authMode }) : undefined,
+    cloudAuth: isCloudBackend ? amplifyAuth : undefined,
+    storage: browserStorage,
+    sha256,
+    socialProviders: isCloudBackend ? socialProvidersFromOutputs(outputs) : [],
+    listenForAuthEvents: isCloudBackend
+      ? listener => Hub.listen('auth', ({ payload }) => listener(payload.event as AuthEvent, payload))
+      : undefined
+  })
 }
 
-// ---------------------------------------------------------------------------
-// Who is calling. Signed-in requests use the Cognito user pool so per-user access rules apply;
-// signed-out requests use the public API key, which can only read public catalogue data.
-// ---------------------------------------------------------------------------
-
-let signedInUserId: string | null = null
-let adminFlag = false
-
-export function setSignedInUser(userId: string | null, isAdmin = false): void {
-  signedInUserId = userId
-  adminFlag = !!userId && isAdmin
-}
-
-export const getSignedInUserId = (): string | null => signedInUserId
-export const isSignedInAdmin = (): boolean => adminFlag
+// Who is calling (signed-in user, admin flag) lives in the shared runtime.
+export { setSignedInUser, getSignedInUserId, isSignedInAdmin } from '../../shared/data/runtime'

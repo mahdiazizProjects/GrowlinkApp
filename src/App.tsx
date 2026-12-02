@@ -7,6 +7,7 @@ import ScrollToTop from './components/layout/ScrollToTop'
 import LocalModeBanner from './components/layout/LocalModeBanner'
 import NotFound from './pages/NotFound'
 const Admin = lazy(() => import('./pages/Admin'))
+const DeleteAccount = lazy(() => import('./pages/DeleteAccount'))
 import Navbar from './components/layout/Navbar'
 import Footer from './components/layout/Footer'
 import Home from './pages/Home'
@@ -74,6 +75,7 @@ function App() {
               <Route path="/faq" element={<FAQ />} />
               <Route path="/help" element={<Help />} />
               <Route path="/auth" element={<Auth />} />
+              <Route path="/delete-account" element={<DeleteAccount />} />
               <Route path="/admin" element={<RequireAuth><Admin /></RequireAuth>} />
               <Route path="*" element={<NotFound />} />
             </Routes>
