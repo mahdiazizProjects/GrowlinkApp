@@ -5,9 +5,11 @@ import * as Crypto from 'expo-crypto'
 import Constants from 'expo-constants'
 import { Amplify } from 'aws-amplify'
 import * as amplifyAuth from 'aws-amplify/auth'
+import 'aws-amplify/auth/enable-oauth-listener'
+import { Hub } from 'aws-amplify/utils'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../../amplify/data/resource'
-import { configureRuntime } from '@shared/data/runtime'
+import { configureRuntime, socialProvidersFromOutputs, type AuthEvent } from '@shared/data/runtime'
 import { hydrateLocalDb } from '@shared/data/localStore'
 
 const outputs = (Constants.expoConfig?.extra?.amplifyOutputs ?? null) as Record<string, unknown> | null
@@ -23,7 +25,11 @@ configureRuntime({
   createDataClient: isCloudBackend ? authMode => generateClient<Schema>({ authMode }) : undefined,
   cloudAuth: isCloudBackend ? amplifyAuth : undefined,
   storage: AsyncStorage,
-  sha256: text => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text)
+  sha256: text => Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text),
+  socialProviders: isCloudBackend ? socialProvidersFromOutputs(outputs) : [],
+  listenForAuthEvents: isCloudBackend
+    ? listener => Hub.listen('auth', ({ payload }) => listener(payload.event as AuthEvent, payload))
+    : undefined
 })
 
 /** Loads on-device demo data (no-op in cloud mode). Await before rendering the app. */

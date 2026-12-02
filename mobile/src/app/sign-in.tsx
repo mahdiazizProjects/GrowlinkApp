@@ -5,6 +5,7 @@ import * as auth from '@shared/data/auth'
 import { errorMessage } from '@shared/utils/errors'
 import { useApp } from '@shared/context/AppContext'
 import { Button, Screen, TextField, styles } from '@/components/ui'
+import { SocialSignIn } from '@/components/SocialSignIn'
 import { isCloudBackend } from '@/lib/setup'
 import { spacing } from '@/lib/theme'
 
@@ -80,6 +81,7 @@ export default function SignIn() {
     <Screen>
       {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
       {notice && <Text style={[styles.muted, { marginBottom: spacing.md }]}>{notice}</Text>}
+      {mode === 'signIn' && <SocialSignIn />}
       <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" editable={mode === 'signIn' || mode === 'forgot'} />
 
       {mode === 'signIn' && (

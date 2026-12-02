@@ -2,7 +2,9 @@
 // Local demo mode keeps accounts in device storage so the app can be used without AWS; those
 // accounts are for development only and are not a security boundary.
 
-import { getRuntime, isCloud, setSignedInUser, type CloudAuth } from './runtime'
+import { getRuntime, isCloud, setSignedInUser, type CloudAuth, type SocialProvider } from './runtime'
+
+export type { SocialProvider } from './runtime'
 import { newId } from './localStore'
 
 export interface AuthIdentity {
@@ -61,6 +63,37 @@ export async function signIn(email: string, password: string): Promise<void> {
     throw new Error('Incorrect email or password.')
   }
   await getRuntime().storage.setItem(SESSION_KEY, account.id)
+}
+
+/** Social providers that work right now (none in demo mode). */
+export function availableSocialProviders(): SocialProvider[] {
+  return isCloud() ? getRuntime().socialProviders ?? [] : []
+}
+
+/**
+ * Starts "Continue with Google/Apple". On the web the page navigates away and comes back signed in;
+ * on mobile a browser sheet opens and the promise resolves once it returns. Either way the shared app
+ * state hears a `signInWithRedirect` event and loads the user.
+ */
+export async function signInWithProvider(provider: SocialProvider): Promise<void> {
+  if (!availableSocialProviders().includes(provider)) {
+    throw new Error(
+      isCloud()
+        ? `Sign in with ${provider} isn't switched on for this app yet.`
+        : `Sign in with ${provider} works once the app is connected to the GrowLink backend. In demo mode, use email instead.`
+    )
+  }
+  try {
+    await cloud().signInWithRedirect({ provider })
+  } catch (error) {
+    // A previous session is still active: sign out locally first, then try again once.
+    if ((error as { name?: string })?.name === 'UserAlreadyAuthenticatedException') {
+      await cloud().signOut()
+      await cloud().signInWithRedirect({ provider })
+      return
+    }
+    throw error
+  }
 }
 
 export async function signUp(params: { email: string; password: string; name: string }): Promise<{ needsConfirmation: boolean }> {

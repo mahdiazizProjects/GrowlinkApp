@@ -9,8 +9,15 @@ export interface KeyValueStore {
   removeItem(key: string): void | Promise<void>
 }
 
+/** Social identity providers the app can offer ("Continue with Google/Apple"). */
+export type SocialProvider = 'Google' | 'Apple'
+
+/** Sign-in lifecycle events the app reacts to (from Amplify's Hub in cloud mode). */
+export type AuthEvent = 'signedIn' | 'signedOut' | 'signInWithRedirect' | 'signInWithRedirect_failure'
+
 /** The subset of `aws-amplify/auth` the app uses (cloud mode only). */
 export interface CloudAuth {
+  signInWithRedirect(input: { provider: SocialProvider }): Promise<void>
   signIn(input: { username: string; password: string }): Promise<{ nextStep?: { signInStep?: string } }>
   signUp(input: { username: string; password: string; options: { userAttributes: { email: string; name: string } } }): Promise<{ nextStep?: { signUpStep?: string } }>
   confirmSignUp(input: { username: string; confirmationCode: string }): Promise<unknown>
@@ -32,6 +39,20 @@ export interface Runtime {
   storage: KeyValueStore
   /** Hex SHA-256 of a string (local demo passwords). */
   sha256: (text: string) => Promise<string>
+  /** Social providers switched on in the backend (from amplify_outputs.json). Empty in demo mode. */
+  socialProviders?: SocialProvider[]
+  /** Subscribes to sign-in events; returns an unsubscribe function. */
+  listenForAuthEvents?: (listener: (event: AuthEvent, detail?: unknown) => void) => () => void
+}
+
+/** Reads the enabled social providers from Amplify's generated outputs. */
+export function socialProvidersFromOutputs(outputs: Record<string, unknown> | null | undefined): SocialProvider[] {
+  const oauth = (outputs?.auth as { oauth?: { identity_providers?: string[] } } | undefined)?.oauth
+  const ids = oauth?.identity_providers ?? []
+  const out: SocialProvider[] = []
+  if (ids.includes('GOOGLE')) out.push('Google')
+  if (ids.includes('SIGN_IN_WITH_APPLE')) out.push('Apple')
+  return out
 }
 
 const memoryStore = (): KeyValueStore => {

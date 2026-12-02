@@ -35,10 +35,33 @@ export default function Auth() {
   const from = (location.state as { from?: string } | null)?.from
   const destination = from && from !== '/auth' ? from : '/dashboard'
 
+  // Google/Apple leave the page and come back here. Someone who started from
+  // "Create account" goes on to choose a role, like an email sign-up does.
+  const SOCIAL_SIGN_UP_KEY = 'growlink.socialSignUp'
+  const [socialBusy, setSocialBusy] = useState<auth.SocialProvider | null>(null)
+  const socialProviders = auth.availableSocialProviders()
+  const startSocial = async (provider: auth.SocialProvider) => {
+    setError(null)
+    setSocialBusy(provider)
+    try {
+      try { sessionStorage.setItem(SOCIAL_SIGN_UP_KEY, mode === 'signUp' ? '1' : '') } catch { /* storage unavailable */ }
+      await auth.signInWithProvider(provider)
+    } catch (err) {
+      setError(errorMessage(err, `Could not continue with ${provider}.`))
+      setSocialBusy(null)
+    }
+  }
+
   // Already signed in (for example after a refresh): no reason to show the form.
   const [busyWithFlow, setBusyWithFlow] = useState(false)
   useEffect(() => {
-    if (!authLoading && currentUser && !busyWithFlow) navigate(destination, { replace: true })
+    if (authLoading || !currentUser || busyWithFlow) return
+    let fromSocialSignUp = false
+    try {
+      fromSocialSignUp = sessionStorage.getItem(SOCIAL_SIGN_UP_KEY) === '1'
+      sessionStorage.removeItem(SOCIAL_SIGN_UP_KEY)
+    } catch { /* storage unavailable */ }
+    navigate(fromSocialSignUp ? '/setup' : destination, { replace: true })
   }, [authLoading, currentUser, busyWithFlow, destination, navigate])
 
   const switchMode = (next: Mode) => {
@@ -196,6 +219,40 @@ export default function Auth() {
             </p>
           )}
           {error && <p role="alert" className="text-sm text-red-600 mb-4">{error}</p>}
+          {(mode === 'signIn' || mode === 'signUp') && (
+            <div className="mb-5">
+              <div className="space-y-2">
+                {(['Google', 'Apple'] as const).map(provider => {
+                  const enabled = socialProviders.includes(provider)
+                  return (
+                    <button
+                      key={provider}
+                      type="button"
+                      onClick={() => startSocial(provider)}
+                      disabled={socialBusy !== null}
+                      aria-disabled={!enabled}
+                      className={`w-full flex items-center justify-center gap-3 rounded-xl px-4 py-3 font-semibold transition ${
+                        provider === 'Apple'
+                          ? 'bg-black text-white hover:bg-gray-900'
+                          : 'bg-white text-gray-800 border border-gray-400 hover:bg-gray-50'
+                      } ${enabled ? '' : 'opacity-60'} disabled:cursor-wait`}
+                    >
+                      {provider === 'Google' ? <GoogleMark /> : <AppleMark />}
+                      {socialBusy === provider ? 'Opening…' : `Continue with ${provider}`}
+                    </button>
+                  )
+                })}
+              </div>
+              {socialProviders.length === 0 && (
+                <p className="text-xs text-gray-500 mt-2 text-center">
+                  Google and Apple sign-in turn on once the app is connected to the GrowLink backend.
+                </p>
+              )}
+              <div className="flex items-center gap-3 mt-5 text-xs text-gray-500">
+                <span className="flex-1 h-px bg-gray-200" />or use email<span className="flex-1 h-px bg-gray-200" />
+              </div>
+            </div>
+          )}
           {successMessage && <p role="status" className="text-sm text-green-600 mb-4">{successMessage}</p>}
 
           {mode === 'signIn' && (
@@ -410,5 +467,24 @@ export default function Auth() {
         </div>
       </div>
     </div>
+  )
+}
+
+function GoogleMark() {
+  return (
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 48 48">
+      <path fill="#EA4335" d="M24 9.5c3.54 0 6.71 1.22 9.21 3.6l6.85-6.85C35.9 2.38 30.47 0 24 0 14.62 0 6.51 5.38 2.56 13.22l7.98 6.19C12.43 13.72 17.74 9.5 24 9.5z" />
+      <path fill="#4285F4" d="M46.98 24.55c0-1.57-.15-3.09-.38-4.55H24v9.02h12.94c-.58 2.96-2.26 5.48-4.78 7.18l7.73 6c4.51-4.18 7.09-10.36 7.09-17.65z" />
+      <path fill="#FBBC05" d="M10.53 28.59c-.48-1.45-.76-2.99-.76-4.59s.27-3.14.76-4.59l-7.98-6.19C.92 16.46 0 20.12 0 24c0 3.88.92 7.54 2.56 10.78l7.97-6.19z" />
+      <path fill="#34A853" d="M24 48c6.48 0 11.93-2.13 15.89-5.81l-7.73-6c-2.15 1.45-4.92 2.3-8.16 2.3-6.26 0-11.57-4.22-13.47-9.91l-7.98 6.19C6.51 42.62 14.62 48 24 48z" />
+    </svg>
+  )
+}
+
+function AppleMark() {
+  return (
+    <svg aria-hidden="true" width="16" height="18" viewBox="0 0 814 1000" fill="currentColor">
+      <path d="M788 341c-6 4-108 62-108 190 0 148 130 200 134 202-1 3-21 72-69 142-43 62-88 124-156 124s-86-40-165-40c-77 0-104 41-166 41s-106-57-156-127C44 791 0 671 0 557c0-183 119-280 236-280 62 0 114 41 153 41 37 0 95-43 166-43 27 0 124 2 188 66zM554 170c29-35 50-83 50-131 0-7-1-14-2-19-48 2-104 32-138 72-27 30-52 78-52 127 0 7 1 15 2 17 3 1 8 1 13 1 43 0 97-29 127-67z" />
+    </svg>
   )
 }

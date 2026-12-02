@@ -104,6 +104,15 @@ export default function Home() {
           : 'Here is what is next on your growth journey.'}
       </Text>
 
+      {!me.title && !me.bio && (
+        <Card onPress={() => router.push('/profile-edit')} accessibilityLabel="Complete your profile" style={{ backgroundColor: colors.primaryLight, borderColor: colors.primary }}>
+          <Row>
+            <Ionicons name="person-circle-outline" size={24} color={colors.primaryDark} />
+            <Text style={[styles.body, { flex: 1 }]}>Complete your profile: choose whether you mentor, and tell people a bit about yourself.</Text>
+          </Row>
+        </Card>
+      )}
+
       {isMentor(me) && requests.length > 0 && (
         <>
           <SectionTitle title="Session requests" />

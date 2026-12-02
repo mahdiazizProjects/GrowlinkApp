@@ -87,3 +87,7 @@ Store. Bundle identifier: `app.growlink.mobile`.
 npm run typecheck
 npx eslint src --max-warnings 0
 ```
+
+## Google and Apple sign-in
+
+The sign-in and sign-up screens show **Continue with Google** and **Continue with Apple**. They work once the backend is deployed with the providers switched on; see [`docs/SOCIAL_SIGN_IN.md`](../docs/SOCIAL_SIGN_IN.md). The app returns from the browser through the `growlink://callback/` link.

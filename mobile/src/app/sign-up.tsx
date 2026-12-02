@@ -6,6 +6,7 @@ import * as api from '@shared/data/api'
 import { errorMessage } from '@shared/utils/errors'
 import { useApp } from '@shared/context/AppContext'
 import { Button, Chip, Screen, TextField, styles } from '@/components/ui'
+import { SocialSignIn } from '@/components/SocialSignIn'
 import { spacing } from '@/lib/theme'
 
 type Role = 'MENTEE' | 'MENTOR' | 'BOTH'
@@ -76,6 +77,7 @@ export default function SignUp() {
 
   return (
     <Screen>
+      <SocialSignIn />
       {error && <Text style={styles.error} accessibilityRole="alert">{error}</Text>}
       <TextField label="Full name" value={name} onChangeText={setName} autoComplete="name" textContentType="name" />
       <TextField label="Email" value={email} onChangeText={setEmail} autoCapitalize="none" autoComplete="email" keyboardType="email-address" textContentType="emailAddress" />

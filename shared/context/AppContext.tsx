@@ -2,6 +2,7 @@ import { createContext, useContext, useState, useEffect, useCallback, useMemo, u
 import { User, Venue, Session, Event, Goal, Habit, HabitCompletion, Reflection, Journey, JourneyComment, Badge, SessionFeedback, MentorFeedbackStats, MentorSessionNotes, Notification, MentorStats, MenteeSummary, ReactionType, MentorAvailability, MentorshipRequest } from '../types'
 import * as api from '../data/api'
 import * as auth from '../data/auth'
+import { getRuntime } from '../data/runtime'
 import { getSessionDateTime } from '../utils/sessionTime'
 import { computeAvailableSlots, DEFAULT_AVAILABILITY_SLOTS } from '../utils/availability'
 import { computeBadges } from '../utils/badges'
@@ -193,6 +194,16 @@ export function AppProvider({ children, notifier = consoleNotifier }: { children
   useEffect(() => {
     refreshCurrentUser()
   }, [refreshCurrentUser])
+
+  // Social sign-in finishes outside our own code (browser redirect), so react to its events.
+  useEffect(() => {
+    const listen = getRuntime().listenForAuthEvents
+    if (!listen) return
+    return listen((event) => {
+      if (event === 'signInWithRedirect' || event === 'signedIn') refreshCurrentUser()
+      else if (event === 'signInWithRedirect_failure') toast.error('Sign-in was cancelled or failed. Please try again.')
+    })
+  }, [refreshCurrentUser, toast])
 
   /** Best-effort notification for another user; never blocks or fails the action that triggered it. */
   const notifyUser = useCallback((n: Omit<Notification, 'id' | 'createdAt' | 'read'>) => {

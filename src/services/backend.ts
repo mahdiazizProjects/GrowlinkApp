@@ -11,9 +11,12 @@
 
 import { Amplify } from 'aws-amplify'
 import * as amplifyAuth from 'aws-amplify/auth'
+// Completes "Continue with Google/Apple" when the browser returns to the site.
+import 'aws-amplify/auth/enable-oauth-listener'
+import { Hub } from 'aws-amplify/utils'
 import { generateClient } from 'aws-amplify/data'
 import type { Schema } from '../../amplify/data/resource'
-import { configureRuntime, type KeyValueStore } from '../../shared/data/runtime'
+import { configureRuntime, socialProvidersFromOutputs, type AuthEvent, type KeyValueStore } from '../../shared/data/runtime'
 
 const found = import.meta.glob('../../amplify_outputs.json', { eager: true, import: 'default' })
 const outputs = Object.values(found)[0] as Record<string, unknown> | undefined
@@ -54,7 +57,11 @@ export function configureBackend(): void {
     createDataClient: isCloudBackend ? authMode => generateClient<Schema>({ authMode }) : undefined,
     cloudAuth: isCloudBackend ? amplifyAuth : undefined,
     storage: browserStorage,
-    sha256
+    sha256,
+    socialProviders: isCloudBackend ? socialProvidersFromOutputs(outputs) : [],
+    listenForAuthEvents: isCloudBackend
+      ? listener => Hub.listen('auth', ({ payload }) => listener(payload.event as AuthEvent, payload))
+      : undefined
   })
 }
 
