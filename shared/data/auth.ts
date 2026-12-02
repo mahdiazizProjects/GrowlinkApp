@@ -171,6 +171,21 @@ export async function getIdentity(): Promise<AuthIdentity | null> {
   return account ? { userId: account.id, email: account.email, name: account.name, isAdmin: true } : null
 }
 
+/**
+ * Deletes the sign-in account itself (Cognito user, or the local demo account) and signs out.
+ * Call api.deleteAllUserData first: once the account is gone its records can no longer be removed.
+ */
+export async function deleteSignInAccount(userId: string): Promise<void> {
+  if (isCloud()) {
+    await cloud().deleteUser()
+    setSignedInUser(null)
+    return
+  }
+  await writeAccounts((await readAccounts()).filter(a => a.id !== userId))
+  await getRuntime().storage.removeItem(SESSION_KEY)
+  setSignedInUser(null)
+}
+
 export async function signOut(): Promise<void> {
   setSignedInUser(null)
   if (isCloud()) {

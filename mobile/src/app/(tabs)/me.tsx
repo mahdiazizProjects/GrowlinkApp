@@ -42,6 +42,7 @@ export default function Me() {
         <Button title="Events & meetups" icon="calendar-number-outline" variant="secondary" onPress={() => router.push('/events')} />
         <Button title="Notifications" icon="notifications-outline" variant="secondary" onPress={() => router.push('/notifications')} />
         <Button title="Sign out" icon="log-out-outline" variant="secondary" onPress={signOut} />
+        <Button title="Delete account" icon="trash-outline" variant="ghost" onPress={() => router.push('/delete-account')} style={{ marginTop: spacing.md }} />
       </View>
 
       <Text style={[styles.muted, { textAlign: 'center', marginTop: spacing.xl, color: colors.textFaint }]}>

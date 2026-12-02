@@ -28,6 +28,8 @@ export interface CloudAuth {
   fetchUserAttributes(): Promise<Record<string, string | undefined>>
   fetchAuthSession(): Promise<{ tokens?: { accessToken?: { payload: Record<string, unknown> } } }>
   signOut(): Promise<void>
+  /** Deletes the signed-in Cognito user. */
+  deleteUser(): Promise<void>
 }
 
 export interface Runtime {

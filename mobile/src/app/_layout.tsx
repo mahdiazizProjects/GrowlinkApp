@@ -38,6 +38,7 @@ function Navigator() {
         <Stack.Screen name="availability" options={{ title: 'My availability' }} />
         <Stack.Screen name="events" options={{ title: 'Events' }} />
         <Stack.Screen name="notifications" options={{ title: 'Notifications' }} />
+        <Stack.Screen name="delete-account" options={{ title: 'Delete account' }} />
       </Stack.Protected>
     </Stack>
   )

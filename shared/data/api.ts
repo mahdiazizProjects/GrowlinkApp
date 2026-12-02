@@ -1382,3 +1382,47 @@ export async function deleteActionItem(itemId: string): Promise<boolean> {
   const { errors } = await getClient().models.ActionItem.delete({ id: itemId })
   return !errors?.length
 }
+
+/**
+ * Where each model stores the user it belongs to. Used to delete everything a person owns when
+ * they delete their account (Google Play requires in-app account deletion).
+ */
+const OWNED_DATA: [model: string, field: string][] = [
+  ['Category', 'userId'], ['Reflection', 'userId'], ['Goal', 'userId'], ['Todo', 'userId'],
+  ['Review', 'authorId'], ['ActionPlan', 'creatorId'], ['ActionPlan', 'assigneeId'],
+  ['ProgressReport', 'owner'], ['Journey', 'userId'], ['JourneyReaction', 'userId'],
+  ['JourneyComment', 'userId'], ['MentorAvailability', 'mentorId'], ['Habit', 'userId'],
+  ['HabitCompletion', 'userId'], ['SessionFeedback', 'menteeId'], ['MentorSessionNote', 'mentorId'],
+  ['Notification', 'userId'], ['SavedMentor', 'userId'], ['MentorshipRequest', 'menteeId'],
+  ['MentorshipRequest', 'mentorId'], ['BookedSlot', 'menteeId'], ['EventAttendance', 'userId'],
+  ['Session', 'menteeId'], ['Session', 'mentorId']
+]
+
+/**
+ * Deletes every record the user owns, then their profile. Keeps going past individual failures
+ * and reports how many records could not be removed.
+ */
+export async function deleteAllUserData(userId: string): Promise<{ failed: number }> {
+  const models = getClient().models as unknown as Record<string, (LooseModel & { delete: (k: { id: string }) => Promise<{ errors?: unknown[] | null }> }) | undefined>
+  let failed = 0
+  const remove = async (modelName: string, id: string) => {
+    try {
+      const res = await models[modelName]?.delete({ id })
+      if (res?.errors?.length) failed++
+    } catch {
+      failed++
+    }
+  }
+  for (const [modelName, field] of OWNED_DATA) {
+    if (!models[modelName]) continue
+    let rows: Rec[] = []
+    try {
+      rows = await listAll(modelName, { [field]: { eq: userId } }, ['id'])
+    } catch {
+      continue
+    }
+    for (const row of rows) await remove(modelName, String(row.id))
+  }
+  await remove('User', userId)
+  return { failed }
+}

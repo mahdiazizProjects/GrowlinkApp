@@ -16,6 +16,8 @@ interface AppContextType {
   setCurrentUser: (user: User | null) => void
   refreshCurrentUser: () => Promise<User | null>
   logout: () => Promise<void>
+  /** Permanently deletes the signed-in person's data and account, then signs out. */
+  deleteAccount: () => Promise<void>
   /** True while the signed-in user is being resolved or their data is loading. */
   loading: boolean
   /** True until the first check for an existing sign-in has finished. */
@@ -189,6 +191,15 @@ export function AppProvider({ children, notifier = consoleNotifier }: { children
       setCurrentUserState(null)
     }
   }, [])
+
+  const deleteAccount = useCallback(async () => {
+    const userId = currentUser?.id
+    if (!userId) throw new Error('You are not signed in.')
+    await api.deleteAllUserData(userId)
+    await auth.deleteSignInAccount(userId)
+    setIsAdmin(false)
+    setCurrentUserState(null)
+  }, [currentUser?.id])
 
   // Restore the signed-in user on app load
   useEffect(() => {
@@ -801,6 +812,7 @@ export function AppProvider({ children, notifier = consoleNotifier }: { children
       setCurrentUser,
       refreshCurrentUser,
       logout,
+      deleteAccount,
       loading,
       authLoading,
       venues,
