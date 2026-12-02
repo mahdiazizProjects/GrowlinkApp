@@ -1,0 +1,29 @@
+GrowLink connects people who want to grow with mentors who have been there. Find a mentor, book a session, and keep your momentum between sessions with goals and daily habits, all in one place.
+
+FIND THE RIGHT MENTOR
+• Browse mentors by skill, area or city: product design, engineering leadership, data science, startups and more
+• See each mentor's background, what they can help with, and their rating from past mentees
+• Save mentors you like and send a mentorship request with a short note
+
+BOOK SESSIONS IN A FEW TAPS
+• Pick a video call or an in-person meeting
+• Choose from the mentor's real free times; taken slots are hidden automatically
+• Mentors approve requests, add a call link, and keep private notes after each session
+• Leave feedback and a rating when a session is done
+
+GROW BETWEEN SESSIONS
+• Set goals and break them into small daily habits
+• Check off habits, build streaks, and earn badges
+
+FOR MENTORS
+• Set your weekly availability once
+• Approve or decline session requests
+• See upcoming sessions and new requests at a glance
+
+EVENTS
+• Join local meetups and workshops and see how many people are going
+
+PRIVACY FIRST
+No ads and no tracking. You can delete your account and all of its data at any time from Me → Delete account.
+
+Note: this early version runs in demo mode, so your account and data stay on your phone. Google and Apple sign-in are coming soon.
