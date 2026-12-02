@@ -46,6 +46,26 @@ async function writeAccounts(accounts: LocalAccount[]): Promise<void> {
 
 const digest = (salt: string, password: string) => getRuntime().sha256(`${salt}:${password}`)
 
+/**
+ * Demo mode only: a ready-made account for app-store reviewers, who cannot create accounts
+ * themselves. It exists only on the device and gives access to nothing beyond that device.
+ */
+export const DEMO_REVIEW_ACCOUNT = { email: 'review@growlink.app', password: 'GrowLink-Review-2026', name: 'GrowLink Reviewer' }
+
+async function ensureReviewAccount(): Promise<void> {
+  const accounts = await readAccounts()
+  if (accounts.some(a => a.email === DEMO_REVIEW_ACCOUNT.email)) return
+  const salt = newId()
+  accounts.push({
+    id: 'demo-reviewer',
+    email: DEMO_REVIEW_ACCOUNT.email,
+    name: DEMO_REVIEW_ACCOUNT.name,
+    salt,
+    hash: await digest(salt, DEMO_REVIEW_ACCOUNT.password)
+  })
+  await writeAccounts(accounts)
+}
+
 const normalize = (email: string) => email.trim().toLowerCase()
 
 export async function signIn(email: string, password: string): Promise<void> {
@@ -58,6 +78,7 @@ export async function signIn(email: string, password: string): Promise<void> {
     }
     return
   }
+  await ensureReviewAccount()
   const account = (await readAccounts()).find(a => a.email === normalize(email))
   if (!account || (await digest(account.salt, password)) !== account.hash) {
     throw new Error('Incorrect email or password.')

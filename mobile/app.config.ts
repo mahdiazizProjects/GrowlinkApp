@@ -16,7 +16,7 @@ const config: ExpoConfig = {
   name: 'GrowLink',
   slug: 'growlink',
   scheme: 'growlink',
-  version: '1.0.0',
+  version: '1.1.0',
   orientation: 'portrait',
   icon: './assets/icon.png',
   userInterfaceStyle: 'light',
@@ -27,7 +27,7 @@ const config: ExpoConfig = {
   },
   android: {
     package: 'app.growlink.mobile',
-    versionCode: 1,
+    versionCode: 2,
     adaptiveIcon: {
       backgroundColor: '#0284c7',
       foregroundImage: './assets/android-icon-foreground.png',
